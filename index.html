@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>든든한 하루</title>
+<meta name="description" content="날짜와 음력, 날씨, 부모님 혜택과 건강 정보를 큰 글씨로 보여 드려요">
+<meta property="og:title" content="든든한 하루">
+<meta property="og:description" content="날짜와 음력, 날씨, 부모님 혜택과 건강 정보를 큰 글씨로 보여 드려요">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ylyh5091-commits.github.io/good-day/">
+<meta property="og:image" content="https://ylyh5091-commits.github.io/good-day/share.png">
+<meta name="theme-color" content="#d8f5b4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3a1a33" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="masthead">
+    <h1>든든한 하루</h1>
+    <button id="size" type="button" aria-pressed="false">글자 크게</button>
+  </div>
+  <p id="iphone" class="notice" hidden>안드로이드폰에 맞춘 화면이에요. 아이폰은 <a href="https://ylyh5091-commits.github.io/parents-apps/">부모님 앱 추천</a>을 봐 주세요.</p>
+  <button id="start" type="button" aria-expanded="false" aria-controls="first">👋 처음이세요? 쓰는 방법</button>
+  <div id="first" class="guide" hidden></div>
+  <section id="today" aria-label="오늘 날짜와 날씨">
+    <p id="solar"></p>
+    <p class="moon-line"><span id="lunar"></span> <span id="holiday"></span></p>
+    <div id="weather">
+      <div class="spot">
+        <label>📍 <select id="city" aria-label="지역"></select> 날씨</label>
+        <button id="here" type="button" hidden>우리 동네 찾기</button>
+      </div>
+      <p id="place" role="status"></p>
+      <div class="now">
+        <svg id="sky" viewBox="0 0 64 64" aria-hidden="true"></svg>
+        <p id="temp"></p>
+        <p id="range"></p>
+      </div>
+      <p id="advice" role="status">날씨를 불러오고 있어요.</p>
+      <p class="wear"><span id="wear-icon" aria-hidden="true"></span><span id="wear"></span></p>
+      <p class="more" id="tomorrow"></p>
+      <button id="hear" class="read" type="button" hidden>🔊 소리로 듣기</button>
+    </div>
+  </section>
+  <p id="cheer"></p>
+  <div class="tabs" role="tablist" aria-label="정보 분야"></div>
+</header>
+<main id="panel" role="tabpanel">
+  <div class="band">
+    <p id="old" class="notice" hidden>해가 바뀌어 금액이나 조건이 달라졌을 수 있어요. 신청하기 전에 전화로 꼭 확인하세요.</p>
+    <p id="status"></p>
+    <div id="lead"></div>
+  </div>
+  <ol id="list" start="2"></ol>
+</main>
+<section id="help">
+  <h2 id="help-title" tabindex="-1">괜찮아요.<br>어디서 막히셨나요?</h2>
+  <div id="guide" class="guide" hidden></div>
+  <p class="sub">이런 게 궁금하셨나요?</p>
+  <div id="questions"></div>
+  <button id="ask" type="button">💚 가족에게 도움 부탁하기</button>
+  <p id="asked" role="status"></p>
+  <button id="again" type="button">👋 쓰는 방법 다시 보기</button>
+  <button id="back" type="button" hidden>↑ 보던 곳으로 돌아가기</button>
+</section>
+<section id="close">
+  <p class="big">하나씩, 천천히 하셔도 돼요.</p>
+  <button id="share" type="button">💚 오늘의 한마디와 함께 보내기</button>
+  <p id="reply" role="status"></p>
+  <div class="by">
+    <p>집밥처럼 든든하게,<br>안부 전화처럼 반갑게<br>쓰셨으면 하는 마음으로<br>정성껏 담았어요.</p>
+    <p>오래오래 건강하게<br>저희 곁에 계셔 주세요.<br><b>사랑합니다.</b></p>
+    <p>늘 감사한 마음을 담아<br>이윤희 드림</p>
+  </div>
+</section>
+<footer>
+  <p>2026년 12월 13일에 공공기관 자료로 확인한 내용이에요. 나라에서 만든 앱은 아니에요. 사람마다 조건이 다르니 신청하기 전에 전화로 확인하세요.</p>
+  <p>날씨 자료: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+</footer>
+<script src="info.js"></script>
+<script src="app.js"></script>
+<script src="today.js"></script>
+</body>
+</html>
