@@ -14,16 +14,23 @@
 <meta name="theme-color" content="#3a1a33" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="masthead">
-    <h1>든든한 하루</h1>
+    <div>
+      <h1>든든한 하루</h1>
+      <p class="wish">든든하고 건강한 오늘</p>
+    </div>
     <button id="size" type="button" aria-pressed="false">글자 크게</button>
   </div>
-  <p id="iphone" class="notice" hidden>안드로이드폰에 맞춘 화면이에요. 아이폰은 <a href="https://ylyh5091-commits.github.io/parents-apps/">부모님 앱 추천</a>을 봐 주세요.</p>
-  <button id="start" type="button" aria-expanded="false" aria-controls="first">👋 처음이세요? 쓰는 방법</button>
+  <div class="first-row">
+    <button id="share-top" type="button">💚 가족에게 보내기</button>
+    <button id="start" type="button" aria-expanded="false" aria-controls="first">👋 쓰는 방법</button>
+  </div>
+  <p id="reply-top" role="status"></p>
   <div id="first" class="guide" hidden></div>
   <section id="today" aria-label="오늘 날짜와 날씨">
     <p id="solar"></p>
@@ -54,7 +61,7 @@
     <p id="status"></p>
     <div id="lead"></div>
   </div>
-  <ol id="list" start="2"></ol>
+  <ul id="list"></ul>
 </main>
 <section id="help">
   <h2 id="help-title" tabindex="-1">괜찮아요.<br>어디서 막히셨나요?</h2>
@@ -67,7 +74,7 @@
   <button id="back" type="button" hidden>↑ 보던 곳으로 돌아가기</button>
 </section>
 <section id="close">
-  <p class="big">하나씩, 천천히 하셔도 돼요.</p>
+  <p class="big">서두르지 않으셔도 돼요.<br>하나씩, 천천히 하세요.</p>
   <button id="share" type="button">💚 오늘의 한마디와 함께 보내기</button>
   <p id="reply" role="status"></p>
   <div class="by">
@@ -77,7 +84,7 @@
   </div>
 </section>
 <footer>
-  <p>2026년 12월 13일에 공공기관 자료로 확인한 내용이에요. 나라에서 만든 앱은 아니에요. 사람마다 조건이 다르니 신청하기 전에 전화로 확인하세요.</p>
+  <p>2026년 12월 13일에 공공기관 자료와 뉴스로 확인한 내용이에요. 나라에서 만든 앱은 아니에요. 사람마다 조건이 다르니 신청하기 전에 전화로 확인하세요.</p>
   <p>날씨 자료: <a href="https://open-meteo.com/">Open-Meteo</a></p>
 </footer>
 <script src="info.js"></script>

@@ -1,7 +1,7 @@
 /* Same pistachio and rose as ../web, with larger type and targets for older readers. */
 :root {
   color-scheme: light dark;
-  --bg: #fcfdf8; --text: #2a1526; --muted: #4a3b46; --line: #8f9480; --accent: #7f2450; --bar: #a9e26b;
+  --bg: #fcfdf8; --text: #2a1526; --muted: #4a3b46; --line: #8f9480; --accent: #7f2450; --bar: #a9e26b; --paper: #fff; --edge: #cfd6bd;
   --band: #d8f5b4; --band-text: #35132d; --band-muted: #42283c; --band-line: rgb(53 19 45 / 0.5);
   --card: linear-gradient(135deg, #98305f, #64296a); --button: #86295a; --button-text: #fff;
   font-size: 20px;
@@ -9,7 +9,7 @@
 :root.large { font-size: 24px; }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #150e14; --text: #f1ebef; --muted: #c0b2bc; --line: #8a7a88; --accent: #c9f58f; --bar: #7fb04a;
+    --bg: #150e14; --text: #f1ebef; --muted: #c0b2bc; --line: #8a7a88; --accent: #c9f58f; --bar: #7fb04a; --paper: #241a22; --edge: #5d4c5a;
     --band: #3a1a33; --band-text: #f6fbef; --band-muted: #cdb7c8; --band-line: rgb(255 255 255 / 0.5);
     --card: linear-gradient(135deg, #74345a, #4c2a5e); --button: #c9f58f; --button-text: #2a1526;
   }
@@ -64,23 +64,16 @@ footer a { color: inherit; }
 
 .band { padding-top: 12px; padding-bottom: 30px; border-bottom-right-radius: 56px; background: var(--band); color: var(--band-text); }
 #status { font-weight: 700; }
-#list { list-style: none; padding-top: 26px; padding-bottom: 0; }
-#list > li { padding: 20px 0 26px; background: linear-gradient(var(--bar), var(--bar)) 0 0 / var(--share) 5px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat; }
+#list { display: grid; gap: 16px; list-style: none; padding-top: 22px; padding-bottom: 34px; }
 
-.app { display: grid; grid-template-columns: 1.3rem 1fr; gap: 4px 10px; }
-#lead .app { padding-top: 10px; }
-.rank { color: var(--accent); font-size: 1.45rem; font-weight: 800; line-height: 2rem; font-variant-numeric: tabular-nums; }
-.app > :not(.rank) { grid-column: 2; }
+.app { padding: 18px 18px 8px; border: 1px solid var(--edge); border-radius: 22px; background: var(--paper); color: var(--text); box-shadow: 0 2px 10px rgb(53 19 45 / 0.07); }
 .app h2 { font-size: 1.35rem; font-weight: 800; line-height: 2rem; letter-spacing: -0.03em; }
 .use { font-size: 1.1rem; font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; text-wrap: pretty; }
 .tip, .maker { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
-#lead .tip, #lead .maker { color: var(--band-muted); }
-.app > .get, .app > .steps, .app > .points, .app > .do { grid-column: 1 / -1; }
 .get { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .get a { grid-column: 1 / -1; font-size: 1.15rem; }
 .get button { font-size: 0.95rem; letter-spacing: -0.03em; }
 .steps { margin-top: 2px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; text-align: center; }
-#lead .steps { color: var(--band-muted); }
 #help details { margin-top: 10px; border: 2px solid var(--line); border-radius: 14px; text-align: left; }
 #help summary { display: flex; align-items: center; min-height: 58px; padding: 10px 14px; font-weight: 700; line-height: 1.35; cursor: pointer; list-style: none; }
 #help summary::-webkit-details-marker { display: none; }
@@ -91,7 +84,7 @@ footer a { color: inherit; }
 #hear { width: 100%; min-height: 54px; margin: 6px 0 4px; border: 2px solid #fff; border-radius: 27px; font-weight: 800; }
 .get a, .get button, #share, #ask, #back { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 8px 12px; border: 2px solid var(--button); border-radius: 29px; font-weight: 700; line-height: 1.3; text-decoration: none; }
 .get a, .get .install, #ask, #back { background: var(--button); color: var(--button-text); }
-.get button { color: inherit; border-color: var(--band-line); }
+.get button { color: inherit; border-color: var(--line); }
 
 #close { padding-top: 30px; padding-bottom: 34px; border-top: 1px solid var(--line); text-align: center; }
 #share { padding: 8px 24px; background: none; color: inherit; }
@@ -120,7 +113,6 @@ footer p + p { margin-top: 8px; }
 .wear { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; border-radius: 14px; background: rgb(255 255 255 / 0.16); font-weight: 700; line-height: 1.45; }
 .wear:has(#wear:empty) { display: none; }
 #wear-icon { flex: none; font-size: 1.8rem; line-height: 1.2; }
-.tabs button:last-child { grid-column: span 2; }
 #cheer { margin: 16px 4px 4px; font-size: 1.15rem; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; text-align: center; white-space: pre-line; }
 .by { margin-top: 18px; font-size: 1rem; font-weight: 600; line-height: 1.6; }
 .by b { color: var(--accent); font-size: 1.15rem; }
@@ -128,7 +120,6 @@ footer p + p { margin-top: 8px; }
 /* Legibility first: pictures on the tabs, one strong line per card, numbers you can read at arm's length */
 .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; padding: 6px 2px; line-height: 1.3; font-weight: 800; }
 .tabs .icon { font-size: 1.5rem; line-height: 1.3; }
-.tabs button:last-child { flex-direction: row; gap: 10px; font-size: 1.1rem; }
 .app h2 { font-size: 1.5rem; }
 .use { color: var(--accent); font-size: 1.2rem; font-weight: 800; line-height: 1.45; }
 .points li, .do li { font-size: 1.05rem; }
@@ -151,13 +142,37 @@ footer p + p { margin-top: 8px; }
 .guide button { width: 100%; min-height: 56px; margin-top: 14px; border: 2px solid var(--button); border-radius: 28px; font-weight: 800; }
 .guide .ok { margin-top: 10px; background: var(--button); color: var(--button-text); }
 .sub { margin-top: 22px; font-weight: 700; }
-#start { width: 100%; min-height: 54px; margin-top: 10px; border: 2px solid var(--band-line); border-radius: 27px; background: var(--bg); color: var(--text); font-weight: 800; }
+#start { border: 2px solid var(--band-line); background: var(--bg); color: var(--text); font-weight: 800; }
 #again { width: 100%; min-height: 58px; margin-top: 12px; border: 2px solid var(--line); border-radius: 29px; font-weight: 700; }
 .by p + p { margin-top: 16px; }
 #close .big { text-wrap: balance; }
 
 .spot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; font-size: 1.1rem; font-weight: 800; }
-#here { min-height: 48px; padding: 0 14px; border: 2px solid #fff; border-radius: 24px; color: #fff; font-size: 0.95rem; font-weight: 800; }
+#here { min-height: 48px; padding: 0 10px; border: 2px solid #fff; border-radius: 24px; color: #fff; font-size: 0.95rem; font-weight: 800; }
 #place { font-size: 1rem; font-weight: 700; line-height: 1.4; }
 #place:not(:empty) { margin: 4px 0 8px; }
 #tomorrow { margin: 10px 0 4px; }
+
+/* Sharing sits right under the title, where it is the first thing seen */
+.first-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.first-row button { flex: 1 1 auto; width: auto; min-height: 56px; margin: 0; padding: 6px 10px; border-radius: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; white-space: nowrap; }
+#share-top { border: 2px solid var(--button); background: var(--button); color: var(--button-text); }
+#reply-top { font-weight: 700; text-align: center; }
+#reply-top:not(:empty) { margin-top: 6px; }
+
+/* One line and one button per card; the rest opens on request */
+.use { margin-top: 2px; }
+.get:empty { display: none; }
+.steps { grid-column: 1 / -1; margin-top: -4px; }
+#lead { margin-top: 12px; }
+#status { font-size: 1.1rem; font-weight: 800; text-align: center; }
+.more-info { margin-top: 8px; }
+.more-info summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; font-weight: 800; cursor: pointer; list-style: none; }
+.more-info summary::-webkit-details-marker { display: none; }
+.more-info summary::after { content: ''; width: 0.55rem; height: 0.55rem; margin-top: -0.3rem; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.more-info[open] summary { border-bottom: 1px solid var(--edge); }
+.more-info[open] summary::after { margin-top: 0.3rem; transform: rotate(225deg); }
+.more-info .maker { margin-top: 10px; }
+.more-info .get { margin-bottom: 10px; }
+#tab-fun { --tint: #ffd6ec; }
+.wish { font-size: 1rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.03em; }

@@ -70,40 +70,48 @@ async function install() {
   await event.prompt();
 }
 
+// A card shows one strong line and its main button; the rest waits behind one tap.
 let cameFrom = null;
-function makeCard(id, rank) {
+function makeCard(id) {
   const card = CARDS[id];
   const el = make('article', 'app');
   el.dataset.id = id;
-  make('span', 'rank', String(rank), el);
   make('h2', '', card.title, el);
   make('p', 'use', card.key, el);
+  const main = make('div', 'get', '', el);
+  const short = card.open || (!card.steps && card.points?.length === 1); // nothing worth hiding
+  const closed = short ? '소리로 듣기와 도움' : card.steps ? '따라 하는 방법 보기' : '자세히 보기';
+  const more = make('details', 'more-info');
+  const label = make('summary', '', closed, more);
+  more.addEventListener('toggle', () => { label.textContent = more.open ? '접기' : closed; });
+  const text = short ? el : more;
   if (card.steps) {
-    const steps = make('ol', 'do', '', el);
+    const steps = make('ol', 'do', '', text);
     for (const step of card.steps) make('li', '', step, steps);
   }
   if (card.points) {
-    const points = make('ul', 'points', '', el);
+    const points = make('ul', 'points', '', text);
     for (const point of card.points) make('li', '', point, points);
   }
-  if (card.from) make('p', 'maker', card.app ? card.from : `확인한 곳: ${card.from}`, el);
-
-  const get = make('div', 'get', '', el);
+  if (card.from) make('p', 'maker', card.app ? card.from : `확인한 곳: ${card.from}`, more);
+  if (short) main.before(el.querySelector('.points'));
+  el.append(more);
+  const get = make('div', 'get', '', more);
   if (card.call) {
     const [number, who] = card.call;
-    const link = make('a', 'dial', '', get);
+    const link = make('a', 'dial', '', main);
     make('b', '', number, link);
     make('span', '', who, link);
     link.href = `tel:${number.replace(/-/g, '')}`;
   }
   if (card.app) {
-    const link = make('a', '', '앱 받기', get);
-    link.href = `https://play.google.com/store/apps/details?id=${card.app}`;
+    const link = make('a', '', '앱 받기', main);
+    link.href = onPhone(`https://apps.apple.com/kr/app/id${card.ios}`, `https://play.google.com/store/apps/details?id=${card.app}`);
     link.target = '_blank';
     link.rel = 'noopener';
     link.setAttribute('aria-label', `${card.title} 앱 받기`);
   }
-  if (card.install) makeButton('install', '지금 첫 화면에 놓기', get, install).hidden = !installEvent;
+  if (card.install) makeButton('install', '지금 첫 화면에 놓기', main, install).hidden = !installEvent;
   if (canSpeak) {
     const words = [card.title, card.key, ...(card.steps ?? []), ...(card.points ?? [])].map((s) => s.replace(/[.]$/, '')).join('. ');
     makeButton('read', '🔊 소리로 듣기', get, (button) => read(button, words));
@@ -120,7 +128,7 @@ function makeCard(id, rank) {
     if (card.call) lines.push(`전화 ${card.call[0]} (${card.call[1]})`);
     send(lines.join('\n'), `#${current}-${id}`, (text) => { button.textContent = text; });
   });
-  if (card.app) make('p', 'steps', '다음 화면에서 ‘설치’를 누르세요', el);
+  if (card.app) make('p', 'steps', onPhone('다음 화면에서 ‘받기’를 누르세요', '다음 화면에서 ‘설치’를 누르세요'), main);
   return el;
 }
 
@@ -163,11 +171,10 @@ function show(tab) {
   $('panel').setAttribute('aria-labelledby', `tab-${tab}`);
   const { lead, cards } = TABS[tab];
   $('status').textContent = lead;
-  $('lead').replaceChildren(makeCard(cards[0], 1));
-  $('list').replaceChildren(...cards.slice(1).map((id, i) => {
+  $('lead').replaceChildren(makeCard(cards[0]));
+  $('list').replaceChildren(...cards.slice(1).map((id) => {
     const li = document.createElement('li');
-    li.style.setProperty('--share', `${Math.round(((cards.length - 1 - i) / cards.length) * 100)}%`);
-    li.append(makeCard(id, i + 2));
+    li.append(makeCard(id));
     return li;
   }));
   showHelp(tab);
@@ -210,9 +217,10 @@ $('ask').addEventListener('click', () => {
   const what = $('back').hidden || !cameFrom ? '휴대폰 쓰는 것' : `‘${CARDS[cameFrom.dataset.id].title}’`;
   send(`${what} 좀 도와줘.`, `#${current}`, (text) => { $('asked').textContent = text; });
 });
-$('share').addEventListener('click', () => send(`${$('cheer').textContent}\n\n날씨와 혜택, 건강 정보를 큰 글씨로 보세요.`, '', (text) => { $('reply').textContent = text; }));
+for (const [button, reply] of [['share-top', 'reply-top'], ['share', 'reply']]) {
+  $(button).addEventListener('click', () => send(`${$('cheer').textContent}\n\n날씨와 혜택, 건강 정보를 큰 글씨로 보세요.`, '', (text) => { $(reply).textContent = text; }));
+}
 
-if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) $('iphone').hidden = false;
 if (new Date() >= new Date(`${CHECK_AGAIN}T00:00+09:00`)) $('old').hidden = false;
 
 function showFirst(open) {
@@ -237,6 +245,10 @@ $('start').hidden = store.get('daily-known', false);
 
 setSize(store.get('daily-large', false));
 show(current);
-if (TABS[current].cards.includes(wantedCard)) document.querySelector(`.app[data-id="${wantedCard}"]`).scrollIntoView();
+if (TABS[current].cards.includes(wantedCard)) {
+  const card = document.querySelector(`.app[data-id="${wantedCard}"]`);
+  card.querySelector('details').open = true;
+  card.scrollIntoView();
+}
 
 navigator.serviceWorker?.register('sw.js').catch((err) => console.warn(err));
