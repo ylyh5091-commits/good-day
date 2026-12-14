@@ -202,7 +202,7 @@ function drawFlowers(days) {
       <radialGradient id="petal-back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="16"><stop offset="0.4" stop-color="${shade}"/><stop offset="1" stop-color="${petal}"/></radialGradient>
       <linearGradient id="clay"><stop offset="0" stop-color="#e8946a"/><stop offset="0.5" stop-color="#cf7247"/><stop offset="1" stop-color="#a9532f"/></linearGradient></defs>
     ${stalks}<path fill="url(#clay)" d="M38 96h44l-5 28H43z"/><path fill="#8f4526" opacity="0.35" d="M39 100h42l-1 4H40z"/><rect fill="url(#clay)" x="33" y="90" width="54" height="10" rx="3"/>
-    <g class="fly"><g class="wings" fill="#ffb02e" stroke="#7a4a00" stroke-width="0.8">${wing}<g transform="scale(-1 1)">${wing}</g></g><path d="M0-4V6" stroke="#4a2c00" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
+    <g class="fly"><g class="wings" fill="#ffb02e" stroke="#7a4a00" stroke-width="0.8">${wing}<g transform="scale(-1 1)">${wing}</g></g><path d="M0-4V6" stroke="#4a2c00" stroke-width="1.8" stroke-linecap="round"/></g></svg><span class="tap">눌러 보세요</span>`;
   return { open, petal };
 }function dropPetals(colour) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -213,6 +213,33 @@ function drawFlowers(days) {
     petal.addEventListener('animationend', () => petal.remove());
   }
 }
+// A touched flower springs back and sends up love, health or warmth, whichever its words are about.
+const FEELINGS = [
+  { sign: '💗', words: '사랑을 보내요', glow: '255, 105, 160' },
+  { sign: '🍀', words: '건강하시길 바라요', glow: '90, 190, 90' },
+  { sign: '☀️', words: '따뜻하게 안아 드려요', glow: '255, 170, 40' },
+];
+function answerTouch({ sign, words, glow }) {
+  $('visits').textContent = `${sign} ${words}`;
+  $('flower').querySelector('.tap').textContent = '한 번 더 톡!';
+  $('flower').classList.add('touched');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('flower').querySelector('svg').animate([{ transform: 'none' }, { transform: 'scale(1.08, 0.88)' }, { transform: 'scale(0.95, 1.08) rotate(-3deg)' }, { transform: 'scale(1.02, 0.98) rotate(2deg)' }, { transform: 'none' }], { duration: 650, easing: 'ease-out' });
+  $('cheer').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out' });
+  $('hello').animate([0.6, 0].map((strength) => ({ boxShadow: `0 4px 0 var(--under-soft), inset 0 0 36px 10px rgba(${glow}, ${strength})` })), { duration: 1600, easing: 'ease-out' });
+  const { offsetLeft: left, offsetTop: top, offsetWidth: width } = $('flower');
+  for (let i = 0; i < 9; i++) {
+    const heart = make('i', 'heart', sign, $('hello'));
+    heart.setAttribute('aria-hidden', 'true');
+    heart.style.cssText = `left:${left + width / 2 - 9}px;top:${top + width * 0.55}px`;
+    const x = (i - 4) * 10;
+    const y = 16 - (i * 4 % 9) * 8;
+    heart.animate([{ transform: 'scale(0.3)', opacity: 1 }, { transform: `translate(${x * 0.8}px, ${y}px) scale(1.15)`, opacity: 1, offset: 0.55 }, { transform: `translate(${x}px, ${y - 14}px) scale(0.9)`, opacity: 0 }], { duration: 1100 + i * 50, easing: 'ease-out', fill: 'both' }).onfinish = () => heart.remove();
+  }
+}
+// Room for the longest line, so the phone buttons below stay put while someone taps through them.
+for (const words of CHEERS) make('p', 'room', words, $('words')).setAttribute('aria-hidden', 'true');
+
 function welcome(now = new Date()) {
   const today = dayNumber(now);
   const before = store.get('daily-visits', null);
@@ -231,8 +258,9 @@ function welcome(now = new Date()) {
   $('flower').onclick = () => {
     line = (line + 1) % CHEERS.length;
     $('cheer').textContent = CHEERS[line];
-    for (const old of document.querySelectorAll('.petal')) old.remove();
+    for (const old of document.querySelectorAll('.petal, .heart')) old.remove();
     dropPetals(petal);
+    answerTouch(FEELINGS[line % FEELINGS.length]);
   };
 }
 welcome();

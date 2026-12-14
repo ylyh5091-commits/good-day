@@ -284,3 +284,17 @@ footer { font-size: 0.95rem; line-height: 1.6; }
 .before p { margin-top: 8px; font-size: 1.1rem; font-weight: 700; line-height: 1.6; }
 #checked { white-space: nowrap; }
 #family h2 { text-wrap: balance; }
+
+/* The flower asks to be touched */
+#flower { touch-action: manipulation; }
+#flower svg { transform-origin: 50% 95%; }
+#flower:active svg { transform: scale(0.95); }
+.tap { display: block; margin-top: 4px; padding: 3px 2px; border: 2px solid var(--accent); border-radius: 16px; background: var(--bg); color: var(--accent); font-size: 0.85rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.03em; white-space: nowrap; text-align: center; }
+.heart { position: absolute; width: 18px; font-size: 22px; font-style: normal; line-height: 1; pointer-events: none; }
+#words { display: grid; }
+#words > p { grid-area: 1 / 1; margin: 4px 0 0; font-size: 1.05rem; font-weight: 700; line-height: 1.45; letter-spacing: -0.03em; text-align: left; white-space: normal; text-wrap: pretty; }
+#words > .room { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #flower:not(.touched) .tap { animation: invite 1.1s ease-in-out 14 alternate; }
+}
+@keyframes invite { from { transform: none; } to { transform: scale(1.08); } }
