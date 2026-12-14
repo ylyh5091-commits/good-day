@@ -223,7 +223,9 @@ form.guide .wrong, #pills .wrong { color: var(--accent); font-weight: 800; }
 #hello #cheer { margin: 4px 0 0; font-size: 1.05rem; font-weight: 700; text-align: left; white-space: normal; text-wrap: pretty; }
 #visits { grid-column: 1 / -1; font-size: 0.95rem; font-weight: 700; line-height: 1.45; text-align: center; }
 #hello { isolation: isolate; }
-.petal { position: absolute; z-index: -1; width: 13px; height: 10px; border-radius: 70% 30%; pointer-events: none; } /* behind the words */
+.petal { position: absolute; z-index: -1; pointer-events: none; } /* behind the words */
+.petal svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 1px 1px rgba(60, 10, 40, 0.18)); animation: tumble 1.5s ease-in-out infinite alternate; }
+@keyframes tumble { from { transform: rotateY(-55deg) rotateX(15deg); } to { transform: rotateY(50deg) rotateX(-20deg); } }
 @media (prefers-reduced-motion: no-preference) {
   .stalk { animation: sway 4s ease-in-out infinite alternate; }
   .fly { animation: fly 11s ease-in-out infinite; }

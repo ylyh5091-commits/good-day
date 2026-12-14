@@ -200,24 +200,31 @@ function drawFlowers(days) {
   $('flower').innerHTML = `<svg viewBox="0 0 120 126" aria-hidden="true"><defs>
       <radialGradient id="petal-front" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="12"><stop offset="0.25" stop-color="${shade}"/><stop offset="0.6" stop-color="${petal}"/><stop offset="1" stop-color="${tip}"/></radialGradient>
       <radialGradient id="petal-back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="16"><stop offset="0.4" stop-color="${shade}"/><stop offset="1" stop-color="${petal}"/></radialGradient>
+      <linearGradient id="loose" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0" stop-color="${shade}"/><stop offset="0.35" stop-color="${petal}"/><stop offset="1" stop-color="${tip}"/></linearGradient>
       <linearGradient id="clay"><stop offset="0" stop-color="#e8946a"/><stop offset="0.5" stop-color="#cf7247"/><stop offset="1" stop-color="#a9532f"/></linearGradient></defs>
     ${stalks}<path fill="url(#clay)" d="M38 96h44l-5 28H43z"/><path fill="#8f4526" opacity="0.35" d="M39 100h42l-1 4H40z"/><rect fill="url(#clay)" x="33" y="90" width="54" height="10" rx="3"/>
     <g class="fly"><g class="wings" fill="#ffb02e" stroke="#7a4a00" stroke-width="0.8">${wing}<g transform="scale(-1 1)">${wing}</g></g><path d="M0-4V6" stroke="#4a2c00" stroke-width="1.8" stroke-linecap="round"/></g></svg><span class="tap">눌러 보세요</span>`;
-  return { open, petal };
+  return open;
 }
 // Petals lift off the flower and ride a light breeze across the card, behind the words and fainter there; nothing falls.
-function floatPetals(colour) {
+const PETALS = [ // an open one with a notched edge, and one seen from the side with its rim curled over
+  '<path fill="url(#loose)" d="M0 11C-7 7-10-2-7-8-5-11.5-1.5-10.5 0-7.5 1.5-10.5 5-11.5 7-8 10-2 7 7 0 11z"/><path fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="0.7" stroke-linecap="round" d="M0 8Q-1.5 1-4-5M0 8V-3M0 8Q1.5 1 4-5"/>',
+  '<path fill="url(#loose)" d="M-1 11C-9 5-8-6 0-11 5-6 7 4-1 11z"/><path fill="#fff" fill-opacity="0.4" d="M0-11C5-6 7 4-1 11 3 3 3-5 0-11z"/>',
+];
+function floatPetals() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const { offsetLeft: left, offsetTop: top, offsetWidth: width } = $('flower');
   const far = $('hello').offsetWidth - left - width / 2;
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 14; i++) {
     const petal = make('i', 'petal', '', $('hello'));
+    const size = 15 + i * 5 % 4 * 3;
+    petal.innerHTML = `<svg viewBox="-11 -12 22 24" style="animation-duration:${1.3 + i % 4 * 0.25}s;animation-delay:${-i * 0.3}s">${PETALS[i % 3 ? 0 : 1]}</svg>`;
     petal.setAttribute('aria-hidden', 'true');
-    petal.style.cssText = `left:${left + width / 2 - 6}px;top:${top + width * 0.75}px;background:${colour}`;
-    const x = (i * 7 % 16) / 15 * (far + 30) - 45;
-    const y = -width * (0.3 + (i * 5 % 16) / 15 * 0.65);
+    petal.style.cssText = `width:${size}px;left:${left + (width - size) / 2}px;top:${top + width * 0.7}px`;
+    const x = (i * 5 % 14) / 13 * (far + 30) - 45;
+    const y = -width * (0.3 + (i * 9 % 14) / 13 * 0.65);
     const sway = i % 2 ? 9 : -9;
-    const at = (part, lift, turn, size) => `translate(${x * part}px, ${y * lift + (part && part < 1 ? sway : 0)}px) rotate(${turn * (i % 2 ? 1 : -1)}deg) scale(${size})`;
+    const at = (part, lift, turn, size) => `translate(${x * part}px, ${y * lift + (part && part < 1 ? sway : 0)}px) rotate(${i * 47 + turn * (i % 2 ? 1 : -1)}deg) scale(${size})`;
     petal.animate([
       { transform: at(0, 0, 0, 0.3), opacity: 0 },
       { transform: at(0.2, 0.5, 35, 1), opacity: 0.85, offset: 0.2 },
@@ -261,18 +268,18 @@ function welcome(now = new Date()) {
   const days = known ? before.days + (isNew ? 1 : 0) : 1;
   if (isNew) store.set('daily-visits', { last: today, days });
   $('greeting').textContent = greetingFor(Math.floor((now.getTime() / 3600000 + 9) % 24));
-  const { open, petal } = drawFlowers(days);
+  const open = drawFlowers(days);
   $('visits').textContent = `${days === 1 ? '첫 꽃' : open === 1 ? '새 꽃' : `꽃 ${open}송이`} · ${BLOOMING[open - 1]}`;
   $('bloomed').hidden = open !== SPOTS.length; // only on the day the pot is full
   $('bloomed').textContent = '🌸 가족에게 꽃 소식 보내기';
   $('bloomed').onclick = () => send('꽃이 다 피었어요.\n오늘도 잘 지내고 있어요.', '', (text) => { $('bloomed').textContent = text; });
-  if (isNew) floatPetals(petal);
+  if (isNew) floatPetals();
   let line = CHEERS.indexOf($('cheer').textContent); // -1 on a holiday, which has its own words
   $('flower').onclick = () => {
     line = (line + 1) % CHEERS.length;
     $('cheer').textContent = CHEERS[line];
     for (const old of document.querySelectorAll('.petal, .heart')) old.remove();
-    floatPetals(petal);
+    floatPetals();
     answerTouch(FEELINGS[line % FEELINGS.length]);
   };
 }
