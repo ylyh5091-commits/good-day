@@ -41,7 +41,7 @@ function showFamily() {
     make('b', '', `📞 ${name}`, link);
     return link;
   }));
-  $('family').prepend(make('h2', '', family.length ? '언제든 곁에 있어요' : '든든한 가족, 가까이 두세요'));
+  $('family').prepend(make('h2', '', family.length ? '언제든 곁에 있어요' : '든든한 가족, 이제 가까이 두세요'));
   makeButton('set', family.length ? '전화번호 고치기' : '📞 가족 전화번호 넣기', $('family'), editFamily);
 }
 function editFamily() {

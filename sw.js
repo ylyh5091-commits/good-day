@@ -1,7 +1,7 @@
 // Always tries the network first; the saved copy only opens when there is no connection.
 // On every release raise the number here, in FILES and in index.html together, so old and new files never mix.
-const CACHE = 'daily-5';
-const FILES = ['./', 'style.css?v=5', 'info.js?v=5', 'app.js?v=5', 'today.js?v=5', 'mine.js?v=5', 'manifest.json', 'icon-192.png'];
+const CACHE = 'daily-6';
+const FILES = ['./', 'style.css?v=6', 'info.js?v=6', 'app.js?v=6', 'today.js?v=6', 'mine.js?v=6', 'manifest.json', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
