@@ -41,7 +41,9 @@ function showFamily() {
     make('b', '', `📞 ${name}`, link);
     return link;
   }));
-  $('family').prepend(make('h2', '', family.length ? '언제든 곁에 있어요' : '든든한 가족, 이제 가까이 두세요'));
+  const title = make('h2', '', family.length ? '언제든 곁에 있어요' : '이제 가까이 두세요');
+  if (!family.length) title.prepend(make('b', '', '든든한 가족, '));
+  $('family').prepend(title);
   makeButton('set', family.length ? '전화번호 고치기' : '📞 가족 전화번호 넣기', $('family'), editFamily);
 }
 function editFamily() {
@@ -236,7 +238,7 @@ function floatPetals() {
 // A touched flower springs back and sends up love, health or warmth, whichever its words are about.
 const FEELINGS = [
   { sign: '💗', words: '사랑을 보내요', glow: '255, 105, 160' },
-  { sign: '🍀', words: '건강하시길 바라요', glow: '90, 190, 90' },
+  { sign: '🍀', words: '건강하시길 항상 바라요', glow: '90, 190, 90' },
   { sign: '☀️', words: '따뜻하게 안아 드려요', glow: '255, 170, 40' },
 ];
 function answerTouch({ sign, words, glow }) {

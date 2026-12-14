@@ -285,7 +285,9 @@ footer { font-size: 0.95rem; line-height: 1.6; }
 .before h2 { color: var(--accent); font-size: 1.3rem; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; }
 .before p { margin-top: 8px; font-size: 1.1rem; font-weight: 700; line-height: 1.6; }
 #checked { white-space: nowrap; }
-#family h2 { text-wrap: balance; }
+#family { margin-top: 22px; }
+#family h2 { margin-bottom: 4px; font-size: 1.35rem; font-weight: 900; line-height: 1.35; text-wrap: balance; }
+#family h2 b { display: block; color: var(--accent); font-size: 1.7rem; font-weight: 900; line-height: 1.3; }
 
 /* The flower asks to be touched */
 #flower { touch-action: manipulation; }
