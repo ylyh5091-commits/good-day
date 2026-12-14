@@ -8,6 +8,12 @@ function backTo(id) {
 }
 const keepSaved = () => navigator.storage?.persist?.().catch(() => {}); // asks the phone not to clear these by itself
 
+// KakaoTalk's own browser keeps these apart from the home-screen app, so a mark made there would be missed.
+const IN_KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
+function warnKakao(form) {
+  if (IN_KAKAO) make('p', 'wrong', '지금은 카카오톡 안에서 열렸어요. 여기서 넣으면 첫 화면의 앱에는 안 보여요. 첫 화면의 ‘든든한 하루’를 열고 넣으세요.', form);
+}
+
 function makeField(form, label, type, value) {
   const wrap = make('label', '', label, form);
   const input = make('input', '', '', wrap);
@@ -44,6 +50,7 @@ function editFamily() {
   const form = make('form', 'guide', '', box);
   make('h3', '', '자주 거는 번호를 넣어 두세요', form);
   make('p', '', `${FAMILY_MOST}명까지 넣을 수 있어요. 번호는 이 휴대폰에만 저장돼요.`, form);
+  warnKakao(form);
   const rows = Array.from({ length: FAMILY_MOST }, (_, i) => {
     const one = make('fieldset', '', '', form);
     make('legend', '', `${i + 1}번째`, one);
@@ -63,13 +70,16 @@ function editFamily() {
     for (const { name, phone } of rows) {
       const number = phone.value.replace(/[^\d+]/g, '');
       if (!number && !name.value.trim()) continue;
-      if (!/^(0\d{8,11}|\+\d{8,15})$/.test(number)) {
-        wrong.textContent = '전화번호를 다시 봐 주세요. 010부터 모두 넣어야 해요.';
+      const right = number.startsWith('010') ? number.length === 11 : /^(0\d{8,11}|\+\d{8,15})$/.test(number);
+      if (!right || number.lastIndexOf('+') > 0) {
+        wrong.textContent = number.startsWith('010') ? `010 번호는 숫자가 11개예요. 지금은 ${number.length}개예요. 다시 봐 주세요.` : '전화번호를 다시 봐 주세요. 010이나 지역번호부터 모두 넣어야 해요.';
         phone.focus();
         return;
       }
       list.push({ name: name.value.trim() || '가족', phone: number });
     }
+    const lost = family.filter((one) => !list.some((kept) => kept.phone === one.phone)).map((one) => one.name);
+    if (lost.length && !confirm(`${lost.join(', ')} 번호가 지워지거나 바뀌어요. 이대로 저장할까요?`)) return;
     saveFamily(list);
   });
 }
@@ -80,7 +90,7 @@ let pillTimes = savedList('daily-pill-times').filter((time) => TIMES.includes(ti
 const pillDay = () => dayNumber(new Date(Date.now() - 3 * 3600000)); // a pill after midnight still belongs to the evening before
 let taken = store.get('daily-pills', null);
 function takenToday() {
-  if (taken?.day !== pillDay()) taken = { day: pillDay(), at: {} };
+  if (taken?.day !== pillDay() || !taken.at) taken = { day: pillDay(), at: {} };
   return taken.at;
 }
 function showPills() {
@@ -91,7 +101,7 @@ function showPills() {
     return;
   }
   make('h2', '', '💊 오늘 약 드셨어요?', box);
-  make('p', '', '드신 뒤에 눌러 두세요.', box);
+  make('p', '', '드신 뒤에 눌러 두세요. 잘못 누르셨으면 한 번 더 누르세요.', box);
   const at = takenToday();
   const row = make('div', 'times', '', box);
   for (const time of pillTimes) {
@@ -112,6 +122,11 @@ function mark(time) {
   else at[time] = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }).format(new Date());
   store.set('daily-pills', taken);
   showPills();
+  if (JSON.stringify(store.get('daily-pills', null)) !== JSON.stringify(taken)) {
+    const note = make('p', 'wrong', '이 휴대폰에 저장하지 못했어요. 앱을 닫으면 표시가 사라지니, 종이에 적어 두세요.', null);
+    note.setAttribute('role', 'alert');
+    $('pills').querySelector('.times').after(note);
+  }
   document.querySelector(`#pills [data-time="${time}"]`).focus({ preventScroll: true });
 }
 function editPills() {
@@ -120,6 +135,7 @@ function editPills() {
   const form = make('form', 'guide', '', box);
   make('h3', '', '약은 언제 드세요?', form);
   make('p', '', '드시는 때를 모두 누르세요. 소리로 알려 드리지는 않아요.', form);
+  warnKakao(form);
   const checks = TIMES.map((time) => {
     const label = make('label', 'check', '', form);
     const input = make('input', '', '', label);
@@ -201,8 +217,11 @@ function welcome(now = new Date()) {
   $('greeting').textContent = greetingFor(Math.floor((now.getTime() / 3600000 + 9) % 24));
   const { open, petal } = drawFlowers(days);
   $('visits').textContent = days === 1 ? '만나서 반가워요 · 첫 꽃이 피었어요'
-    : open === SPOTS.length ? `${days}번째 만난 날 · 활짝 다 피었어요!`
+    : open === SPOTS.length ? `${days}번째 만난 날 · 꽃이 다 피었어요`
       : open === 1 ? `${days}번째 만난 날 · 새 꽃이 피어요` : `${days}번째 만난 날 · 꽃 ${open}송이`;
+  $('bloomed').hidden = open !== SPOTS.length; // only on the day the pot is full
+  $('bloomed').textContent = '🌸 가족에게 꽃 소식 보내기';
+  $('bloomed').onclick = () => send('꽃이 다 피었어요.\n오늘도 잘 지내고 있어요.', '', (text) => { $('bloomed').textContent = text; });
   if (isNew) dropPetals(petal);
   let line = CHEERS.indexOf($('cheer').textContent); // -1 on a holiday, which has its own words
   $('flower').onclick = () => {
