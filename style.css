@@ -38,13 +38,10 @@ h1 { font-size: 1.45rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.
 #lunar { padding: 1px 12px; border-radius: 16px; background: #fff; color: #8a2f58; font-size: 1.1rem; font-weight: 800; }
 #lunar:empty { display: none; }
 #weather { margin-top: 12px; padding-top: 10px; border-top: 2px solid rgb(255 255 255 / 0.35); }
-.now { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 10px; }
 .now:has(#temp:empty) { display: none; }
-#sky { flex: none; width: 3.2rem; height: 3.2rem; overflow: visible; }
+#sky { flex: none; width: 3.9rem; height: 3.9rem; overflow: visible; }
 #sky path, #sky circle { stroke-linecap: round; stroke-linejoin: round; }
-#sky .sun { fill: #ffd257; stroke: #ffd257; stroke-width: 4; }
-#sky .moon { fill: #ffe9a8; }
-#sky .cloud { fill: #f4f8ee; }
 #sky .fog { fill: none; stroke: #d8f5b4; stroke-width: 4; }
 #sky .rain path { stroke: #a9dcff; stroke-width: 4; }
 #sky .snow path { stroke: #fff; stroke-width: 6; }
@@ -213,3 +210,68 @@ form.guide .wrong { color: var(--accent); font-weight: 800; }
 /* When a card was checked, and a warning once that is too long ago */
 .more-info .checked { margin-top: 2px; }
 .app .notice { border-width: 2px; font-size: 1rem; }
+
+/* The welcome at the top */
+#hello { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; margin-top: 10px; padding: 10px 12px 12px; border-radius: 22px; background: var(--bg); color: var(--text); }
+#flower { width: 5.9rem; padding: 0; }
+#flower .stem { fill: none; stroke: #4f9a3d; stroke-width: 2.6; stroke-linecap: round; }
+#flower .leaf { fill: #6dbb4f; stroke: #4f9a3d; stroke-width: 0.6; }
+.stalk { transform-origin: 60px 94px; }
+.fly { transform: translate(100px, 20px); }
+#flower svg { display: block; width: 100%; overflow: visible; }
+#greeting { color: var(--accent); font-size: 1.12rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.03em; }
+#hello #cheer { margin: 4px 0 0; font-size: 1.05rem; font-weight: 700; text-align: left; white-space: normal; text-wrap: pretty; }
+#visits { grid-column: 1 / -1; font-size: 0.95rem; font-weight: 700; line-height: 1.45; text-align: center; }
+.petal { position: absolute; top: -14px; width: 12px; height: 9px; border-radius: 70% 30%; pointer-events: none; animation: petal 2.6s ease-in both; }
+@keyframes petal { from { transform: translate(0, 0) rotate(0); opacity: 1; } 80% { opacity: 0.9; } to { transform: translate(26px, 15rem) rotate(320deg); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .stalk { animation: sway 4s ease-in-out infinite alternate; }
+  .fly { animation: fly 11s ease-in-out infinite; }
+  .wings { animation: flap 0.32s ease-in-out infinite alternate; }
+  .newest { animation: bloom 1.2s cubic-bezier(0.3, 1.5, 0.6, 1); } /* no delay or fill: the flower must show even if the animation never runs */
+}
+@keyframes bloom { from { transform: scale(0.6); } to { transform: scale(1); } }
+@keyframes sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.35); } }
+@keyframes fly {
+  0%, 100% { transform: translate(100px, 20px) rotate(14deg); }
+  22% { transform: translate(78px, 8px) rotate(-24deg); }
+  45% { transform: translate(40px, 14px) rotate(-12deg); }
+  60% { transform: translate(16px, 30px) rotate(-30deg); }
+  80% { transform: translate(62px, 10px) rotate(30deg); }
+}
+/* A living sky: the rays turn slowly, the light breathes, the cloud drifts */
+@media (prefers-reduced-motion: no-preference) {
+  .rays { animation: turn 40s linear infinite; }
+  .glow { animation: glow 3.5s ease-in-out infinite alternate; }
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+  .cloud { animation: drift 6s ease-in-out infinite alternate; }
+  .star { transform-box: fill-box; transform-origin: center; animation: glow 1.8s ease-in-out infinite alternate; }
+  .late { animation-delay: -1s; }
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes glow { from { transform: scale(0.88); opacity: 0.6; } to { transform: scale(1.06); opacity: 1; } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes drift { from { transform: translateX(-1.5px); } to { transform: translateX(2px); } }
+
+/* Solid and dependable: a bold name, family first, buttons with real thickness that press down */
+:root { --under: #56163a; --under-soft: #b4c496; }
+@media (prefers-color-scheme: dark) { :root { --under: #86ad55; --under-soft: #5d4c5a; } }
+h1 { font-size: 1.75rem; font-weight: 900; line-height: 1.25; }
+#hello, #today { box-shadow: 0 4px 0 var(--under-soft); }
+#family { gap: 10px; margin-top: 18px; }
+.kin + .kin { margin-top: 6px; } /* apart enough not to call the wrong person */
+#family h2 { font-size: 1.15rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.03em; text-align: center; }
+.kin, #family h2 + .set, .get a, .get .install, .guide .ok, #ask { box-shadow: 0 5px 0 var(--under); }
+#family h2 + .set { min-height: 64px; border-color: var(--button); background: var(--button); color: var(--button-text); font-size: 1.15rem; }
+.kin { padding: 14px 16px; }
+.tabs button, #soon button, .first-row button, .times button, #pills > .set { box-shadow: 0 4px 0 var(--under-soft); }
+.tabs { gap: 11px 8px; }
+#soon button + button { margin-top: 12px; }
+.tabs button[aria-selected="true"], .times button[aria-pressed="true"] { box-shadow: 0 4px 0 var(--under); }
+.kin:active, #family h2 + .set:active, .get a:active, .get .install:active, .guide .ok:active, #ask:active, .tabs button:active, #soon button:active, .first-row button:active, .times button:active, #pills > .set:active { transform: translateY(4px); box-shadow: none; }
+.first-row { margin-top: 14px; }
+.first-row button { padding: 6px 4px; font-size: 0.93rem; letter-spacing: -0.05em; }
+#share-top { border-color: var(--band-line); background: var(--bg); color: var(--text); }
+#today { margin-top: 16px; }
+.get .steps { margin-top: 4px; }

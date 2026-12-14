@@ -30,6 +30,11 @@ const CHEERS = [
   '전화하실 때 미안해하지 마세요.\n목소리 들으면 참 좋아요.',
   '오늘은 누구보다 먼저\n나를 아껴 주세요.',
   '어릴 때 해 주신 밥 냄새,\n지금도 그리워요.',
+  '무슨 일이든 혼자 걱정 마세요.\n저희가 곁에 있어요.',
+  '뒤에는 늘 저희가 있어요.\n마음 푹 놓으세요.',
+  '밥도 든든히, 옷도 든든히.\n마음까지 든든한 하루 되세요.',
+  '저희에게 큰 나무가 되어 주셨죠.\n이제는 저희에게 기대세요.',
+  '힘드실 땐 힘들다고 하셔도 돼요.\n저희가 들어 드릴게요.',
 ];
 
 function showToday(now = new Date()) {
@@ -66,11 +71,16 @@ function nearestCity(lat, lon) {
   return away(spot) < 150 ? name : null;
 }
 
-const SUN = '<g class="sun"><circle cx="32" cy="32" r="12"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.3 4.3M44.7 44.7 49 49M15 49l4.3-4.3M44.7 19.3 49 15"/></g>';
-const MOON = '<path class="moon" d="M41 46A19 19 0 0 1 30 12a20 20 0 1 0 20 28 19 19 0 0 1-9 6z"/>';
-const CLOUD = '<path class="cloud" d="M20 50a10 10 0 0 1-1-20 14 14 0 0 1 27-2 11 11 0 0 1 0 22z"/>';
-const small = (shape) => `<g transform="translate(22 -4) scale(0.7)">${shape}</g>`;
-const high = (shape) => `<g transform="translate(0 -10)">${shape}</g>`;
+const RAYS = Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30})" d="M-2.5-15.5 0${i % 2 ? -21 : -25} 2.5-15.5Q0-14.5-2.5-15.5z"/>`).join('');
+const SUN = `<defs><radialGradient id="sun-glow"><stop offset="0.45" stop-color="#ffe27a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffd257" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sun-body" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#fff3a6"/><stop offset="0.55" stop-color="#ffd02e"/><stop offset="1" stop-color="#ff9f1a"/></radialGradient></defs>
+  <g class="sun" transform="translate(32 32)"><circle class="glow" r="30" fill="url(#sun-glow)"/><g class="rays" fill="#ffc02e">${RAYS}</g><circle r="13.5" fill="url(#sun-body)"/>
+  <g fill="#ff8f5a" opacity="0.6"><circle cx="-7.6" cy="3" r="2.2"/><circle cx="7.6" cy="3" r="2.2"/></g><g fill="#6b3a00"><circle class="eye" cx="-4.4" cy="-1.5" r="1.5"/><circle class="eye" cx="4.4" cy="-1.5" r="1.5"/></g><path fill="none" stroke="#6b3a00" stroke-width="1.7" d="M-4.6 3.4Q0 8 4.6 3.4"/></g>`;
+const MOON = `<defs><linearGradient id="moon-body" x2="1" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#f7c95c"/></linearGradient></defs>
+  <path fill="url(#moon-body)" d="M41 46A19 19 0 0 1 30 12a20 20 0 1 0 20 28 19 19 0 0 1-9 6z"/><g fill="#fff3bf"><path class="star" d="M46 10l1.6 4.4L52 16l-4.4 1.6L46 22l-1.6-4.4L40 16l4.4-1.6z"/><path class="star late" d="M55 26l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></g>`;
+const CLOUD = `<defs><linearGradient id="cloud-body" x2="0" y2="1"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#cfdcec"/></linearGradient></defs>
+  <path class="cloud" fill="url(#cloud-body)" d="M20 50a10 10 0 0 1-1-20 14 14 0 0 1 27-2 11 11 0 0 1 0 22z"/>`;
+const small = (shape) => `<g transform="translate(25 -8) scale(0.7)">${shape}</g>`;const high = (shape) => `<g transform="translate(0 -10)">${shape}</g>`;
 const fall = (name, path) => `<g class="${name}">${[20, 32, 44].map((x) => `<path d="M${x} 46${path}"/>`).join('')}</g>`;
 const SKY = {
   clear: (day) => (day ? SUN : MOON),
@@ -232,7 +242,7 @@ document.addEventListener('visibilitychange', () => {
 if ('speechSynthesis' in window) {
   $('hear').hidden = false;
   $('hear').addEventListener('click', () => {
-    const parts = ['solar', 'lunar', 'holiday'].map((id) => $(id).textContent);
+    const parts = ['greeting', 'solar', 'lunar', 'holiday'].map((id) => $(id).textContent);
     if (weather.shown) parts.push(`${weather.shown} 지금 기온 ${$('temp').textContent.replace('-', '영하 ').replace('°', '도')}`);
     parts.push($('advice').textContent, $('wear').textContent);
     for (const item of $('soon-list').children) parts.push(...[...item.children].map((el) => el.textContent.replace(' ·', ',')));

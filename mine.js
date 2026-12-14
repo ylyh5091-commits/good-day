@@ -35,6 +35,7 @@ function showFamily() {
     make('b', '', `📞 ${name}`, link);
     return link;
   }));
+  $('family').prepend(make('h2', '', family.length ? '언제든 곁에 있어요' : '든든한 가족, 가까이 두세요'));
   makeButton('set', family.length ? '전화번호 고치기' : '📞 가족 전화번호 넣기', $('family'), editFamily);
 }
 function editFamily() {
@@ -144,6 +145,75 @@ showPills();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !$('pills').querySelector('form')) showPills(); // yesterday's marks must not look like today's
 });
+
+// The welcome: a greeting for the hour, and a pot that gains one flower on each day someone opens the app.
+// Days away take nothing back. Seven flowers fill the pot, then a new colour starts.
+const SPOTS = [[60, 30], [34, 40], [86, 40], [47, 58], [74, 58], [20, 64], [100, 64]];
+const BLOOMS = [ // petal tip, petal, shade near the heart
+  ['#ffc1dc', '#f2558f', '#b81e5f'], ['#fff0a3', '#ffb81c', '#e07a00'], ['#dccbff', '#9a6ce8', '#6231b5'], ['#ffd0b8', '#ff6f4d', '#cf3417'],
+];function greetingFor(hour) {
+  if (hour >= 5 && hour < 11) return '좋은 아침이에요';
+  if (hour >= 11 && hour < 17) return '어서 오세요, 반가워요';
+  if (hour >= 17 && hour < 21) return '편안한 저녁이에요';
+  return '포근한 밤 보내세요';
+}
+const ring = (count, shape, from = 0) => Array.from({ length: count }, (_, i) => shape.replace('/>', ` transform="rotate(${from + i * 360 / count})"/>`)).join('');
+function drawFlowers(days) {
+  const open = (days - 1) % SPOTS.length + 1;
+  const [tip, petal, shade] = BLOOMS[Math.floor((days - 1) / SPOTS.length) % BLOOMS.length];
+  const size = 1.3 - open * 0.04; // a lone flower stands a little larger
+  const head = `${ring(9, '<path fill="url(#petal-back)" d="M0 0C-6.5-5-5.5-14.5 0-15.5 5.5-14.5 6.5-5 0 0z"/>', 20)}${ring(9, '<path fill="url(#petal-front)" d="M0 0C-5-4-4.4-11 0-12 4.4-11 5-4 0 0z"/>')}
+    <circle r="4.6" fill="#8a4b12"/><circle r="3.9" fill="#ffd23f"/>${ring(7, '<circle cy="-2.4" r="0.7" fill="#c47a10"/>')}`;
+  const bud = `<path fill="${petal}" d="M0 3C-5 0-4-7 0-10 4-7 5 0 0 3z"/><path fill="${tip}" d="M0 2C-2-1-1.6-6 0-9 1.6-6 2-1 0 2z"/><path fill="#4f9a3d" d="M0 5C-6 3-5.5-2-4-4-2.5-1-1 0 0 1 1 0 2.5-1 4-4 5.5-2 6 3 0 5z"/>`;
+  // Drawn from the back row to the front, each stalk swaying at its own pace.
+  const stalks = [...SPOTS.keys()].sort((a, b) => SPOTS[a][1] - SPOTS[b][1]).map((i) => {
+    const [x, y] = SPOTS[i];
+    const side = x < 60 ? -1 : 1;
+    const middle = [(60 + 3 * x) / 4, (92 + 2 * 84 + y) / 4 + 2];
+    return `<g class="stalk" style="animation-duration:${3.2 + i * 0.37}s;animation-delay:${-i * 0.9}s"><path class="stem" d="M60 94Q${x} 84 ${x} ${y}"/>
+      <path class="leaf" transform="translate(${middle[0]} ${middle[1]}) scale(${side} 1) rotate(-12)" d="M0 0C3-7 11-8 16-5 12 1 5 3 0 0z"/>
+      <g transform="translate(${x} ${y}) scale(${i < open ? size : 1})">${i < open ? `<g class="bloom${i === open - 1 ? ' newest' : ''}">${head}</g>` : bud}</g></g>`;
+  }).join('');
+  const wing = '<path d="M0 0C-3-9-12-10-11-3-11 1-4 2 0 0zM0 0C-8 1-9 8-4 8-1 8 0 4 0 0z"/>';
+  $('flower').innerHTML = `<svg viewBox="0 0 120 126" aria-hidden="true"><defs>
+      <radialGradient id="petal-front" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="12"><stop offset="0.25" stop-color="${shade}"/><stop offset="0.6" stop-color="${petal}"/><stop offset="1" stop-color="${tip}"/></radialGradient>
+      <radialGradient id="petal-back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="16"><stop offset="0.4" stop-color="${shade}"/><stop offset="1" stop-color="${petal}"/></radialGradient>
+      <linearGradient id="clay"><stop offset="0" stop-color="#e8946a"/><stop offset="0.5" stop-color="#cf7247"/><stop offset="1" stop-color="#a9532f"/></linearGradient></defs>
+    ${stalks}<path fill="url(#clay)" d="M38 96h44l-5 28H43z"/><path fill="#8f4526" opacity="0.35" d="M39 100h42l-1 4H40z"/><rect fill="url(#clay)" x="33" y="90" width="54" height="10" rx="3"/>
+    <g class="fly"><g class="wings" fill="#ffb02e" stroke="#7a4a00" stroke-width="0.8">${wing}<g transform="scale(-1 1)">${wing}</g></g><path d="M0-4V6" stroke="#4a2c00" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
+  return { open, petal };
+}function dropPetals(colour) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 14; i++) {
+    const petal = make('i', 'petal', '', $('hello'));
+    petal.setAttribute('aria-hidden', 'true');
+    petal.style.cssText = `left:${4 + i * 7}%;background:${colour};animation-delay:${(i * 5 % 14) * 70}ms`;
+    petal.addEventListener('animationend', () => petal.remove());
+  }
+}
+function welcome(now = new Date()) {
+  const today = dayNumber(now);
+  const before = store.get('daily-visits', null);
+  const known = before && Number.isInteger(before.days) && before.days > 0;
+  const isNew = !known || before.last !== today;
+  const days = known ? before.days + (isNew ? 1 : 0) : 1;
+  if (isNew) store.set('daily-visits', { last: today, days });
+  $('greeting').textContent = greetingFor(Math.floor((now.getTime() / 3600000 + 9) % 24));
+  const { open, petal } = drawFlowers(days);
+  $('visits').textContent = days === 1 ? '만나서 반가워요 · 첫 꽃이 피었어요'
+    : open === SPOTS.length ? `${days}번째 만난 날 · 활짝 다 피었어요!`
+      : open === 1 ? `${days}번째 만난 날 · 새 꽃이 피어요` : `${days}번째 만난 날 · 꽃 ${open}송이`;
+  if (isNew) dropPetals(petal);
+  let line = CHEERS.indexOf($('cheer').textContent); // -1 on a holiday, which has its own words
+  $('flower').onclick = () => {
+    line = (line + 1) % CHEERS.length;
+    $('cheer').textContent = CHEERS[line];
+    for (const old of document.querySelectorAll('.petal')) old.remove();
+    dropPetals(petal);
+  };
+}
+welcome();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) $('greeting').textContent = greetingFor(Math.floor((Date.now() / 3600000 + 9) % 24)); });
 
 // A link to one card opens it once everything above it is in place, and again after the weather has pushed it down.
 if (TABS[current].cards.includes(wantedCard)) {
