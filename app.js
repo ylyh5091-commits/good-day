@@ -163,6 +163,7 @@ function show(tab) {
   current = tab;
   speaking = null;
   if (canSpeak) speechSynthesis.cancel();
+  showSpeaking(); // the weather's button stays on screen, so it must stop saying "stop"
   for (const button of document.querySelectorAll('[role=tab]')) {
     const on = button.id === `tab-${tab}`;
     button.setAttribute('aria-selected', on);
@@ -243,12 +244,31 @@ $('again').addEventListener('click', () => {
 });
 $('start').hidden = store.get('daily-known', false);
 
-setSize(store.get('daily-large', false));
-show(current);
-if (TABS[current].cards.includes(wantedCard)) {
-  const card = document.querySelector(`.app[data-id="${wantedCard}"]`);
+function openCard(id) {
+  const card = document.querySelector(`.app[data-id="${id}"]`);
   card.querySelector('details').open = true;
   card.scrollIntoView();
 }
+
+// Up to two things whose last day is near; each one leaves by itself when its day has passed.
+const dayNumber = (date) => Math.floor((date.getTime() + 9 * 3600000) / 86400000); // days counted in Korean time
+function showSoon(now = new Date()) {
+  const today = dayNumber(now);
+  const day = (text) => dayNumber(new Date(`${text}T00:00+09:00`));
+  const items = SOON.filter(({ from, until }) => day(from) <= today && today <= day(until)).slice(0, 2);
+  $('soon').hidden = !items.length;
+  $('soon-list').replaceChildren(...items.map(({ until, text, note, tab, card }) => {
+    const left = day(until) - today;
+    const [, month, date] = until.split('-').map(Number);
+    const button = makeButton('', '', null, () => { show(tab); openCard(card); });
+    make('b', '', text, button);
+    make('span', '', note ?? `${month}월 ${date}일까지 · ${left ? `${left}일 남았어요` : '오늘이 마지막이에요'}`, button);
+    return button;
+  }));
+}
+
+setSize(store.get('daily-large', false));
+showSoon();
+show(current);
 
 navigator.serviceWorker?.register('sw.js').catch((err) => console.warn(err));

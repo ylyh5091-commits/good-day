@@ -1,4 +1,4 @@
-// What the app tells people. Every fact was read on the page named in "from" on 2026-12-13.
+// What the app tells people. Every fact was read on the page named in "from" on 2026-12-13 or 14.
 // Amounts follow the 2026 rules: go over them each January (see CHECK_AGAIN).
 const CHECK_AGAIN = '2027-01-01';
 
@@ -25,7 +25,7 @@ const CARDS = {
     points: [
       '직접 신청해야 깎아 줘요.',
       '가까운 주민센터나 통신사 대리점에서도 신청할 수 있어요.',
-      '알뜰폰은 할인되지 않아요.',
+      '알뜰폰은 대부분 할인되지 않아요. 따로 깎아 주는 곳도 있으니, 쓰시는 알뜰폰 회사에 물어보세요.',
     ],
     call: ['1523', '요금 할인 신청'], from: '정부24, 복지로',
   },
@@ -101,10 +101,11 @@ const CARDS = {
     points: [
       '2026년은 태어난 해가 짝수인 분, 2027년은 홀수인 분 차례예요.',
       '그해 12월 31일까지 받으세요. 연말에는 사람이 많아요.',
+      '놓치셨다면 다음 해에 공단에 전화해서 “작년에 못 받았어요” 하고 신청하세요.',
       '66세부터는 기억력 검사도 2년마다 함께 받아요.',
       '병원에 먼저 전화해서 예약하고, 신분증을 가져가세요.',
     ],
-    call: ['1577-1000', '건강보험공단'], from: '정책브리핑, 구리시보건소',
+    call: ['1577-1000', '건강보험공단'], from: '국민건강보험공단, 정책브리핑',
   },
   cancer: {
     title: '나라 암 검진', key: '무료이거나, 검사비의 10%만 내면 돼요',
@@ -134,6 +135,17 @@ const CARDS = {
       '술을 드시고 밖에 나가면 추위를 잘 못 느껴 위험해요.',
     ],
     from: '질병관리청',
+  },
+
+  restday: {
+    title: '밤이나 쉬는 날 아플 때', key: '119에 전화하면 문 연 병원과 약국을 알려 줘요',
+    points: [
+      '구급차를 안 불러도 물어볼 수 있어요. 밤에도 쉬는 날에도 받아요.',
+      '가기 전에 병원에 전화해서 문을 열었는지 확인하세요.',
+      '늘 드시는 약은 쉬는 날이 오기 전에 미리 받아 두세요.',
+      '가슴이 아프거나 말이 어눌해지면 병원을 찾지 말고 바로 119에 구급차를 부르세요.',
+    ],
+    call: ['119', '병원과 약국 안내'], from: '서울시, 소방청 안내 보도',
   },
 
   subway: {
@@ -335,7 +347,7 @@ if (IPHONE) for (const card of Object.values(CARDS)) Object.assign(card, card.ip
 const TABS = {
   benefit: { icon: '🎁', name: '혜택', lead: '꼭 챙겨 받으세요. 신청해야 나와요', cards: ['pension', 'phoneBill', 'teeth', 'care'] },
   vaccine: { icon: '💉', name: '예방주사', lead: '맞을 때가 된 주사가 있는지 함께 봐요', cards: ['flu', 'pneumonia', 'zoster', 'tetanus', 'after'] },
-  body: { icon: '🩺', name: '건강', lead: '건강하신 게 저희에게 제일 큰 선물이에요', cards: ['checkup', 'cancer', 'memory', 'cold'] },
+  body: { icon: '🩺', name: '건강', lead: '건강하신 게 저희에게 제일 큰 선물이에요', cards: ['checkup', 'cancer', 'memory', 'cold', 'restday'] },
   ride: { icon: '🚌', name: '교통', lead: '가고 싶은 곳, 편하게 다녀오세요', cards: ['subway', 'train', 'bus', 'calltaxi', 'license'] },
   fun: { icon: '🌸', name: '즐거움', lead: '오늘은 나를 위한 하루를 보내세요', cards: ['center', 'job', 'palace', 'movie'] },
   fraud: { icon: '🚨', name: '사기 예방', lead: '이상하면 일단 끊으세요. 실례가 아니에요', cards: ['sent', 'family', 'card', 'install'] },
@@ -343,6 +355,14 @@ const TABS = {
   apps: { icon: '⭐', name: '필수 앱', lead: '꼭 필요한 것만 골랐어요. 모두 무료예요', cards: ['whoscall', 'er', 'taxi', 'health', 'bokjiro', 'glass'] },
   call: { icon: '☎️', name: '급한 전화', lead: '망설이지 말고 바로 누르세요', cards: ['fire', 'police', 'scam', 'welfare', 'nps', 'nhis', 'forget'] },
 };
+// Last days worth a reminder above the tabs, the nearest first. "from" is when the reminder starts to show.
+const SOON = [
+  { from: '2026-12-01', until: '2026-12-24', text: '2027년 어르신 일자리 신청', tab: 'fun', card: 'job' },
+  { from: '2026-12-01', until: '2026-12-31', text: '짝수 해에 태어난 분 건강검진', tab: 'body', card: 'checkup' },
+  { from: '2027-02-01', until: '2027-02-09', text: '설 연휴에 아프면 어디로 갈까요?', note: '문 연 병원과 약국 찾는 법', tab: 'body', card: 'restday' },
+  { from: '2027-04-01', until: '2027-04-30', text: '독감 무료 예방주사', tab: 'vaccine', card: 'flu' },
+  { from: '2027-06-01', until: '2027-06-30', text: '코로나 무료 예방주사', tab: 'vaccine', card: 'flu' },
+];
 // What to say on the phone or at the counter, word for word.
 const SAY = {
   pension: '기초연금 받을 수 있는지 알고 싶어요', phoneBill: '기초연금 받는 사람인데, 휴대폰 요금 할인 신청할게요',
@@ -350,6 +370,7 @@ const SAY = {
   flu: '독감 주사 무료로 맞을 수 있는 병원을 알려 주세요', pneumonia: '폐렴구균 주사 무료로 맞을 수 있는 병원을 알려 주세요',
   zoster: '대상포진 주사에 대해 물어보고 싶어요', tetanus: '파상풍 주사를 언제 맞아야 하나요?', after: '예방주사를 맞고 숨쉬기가 힘들어요',
   checkup: '올해 건강검진 받을 수 있는지 알려 주세요', cancer: '제가 받을 수 있는 암 검진을 알려 주세요', memory: '기억력이 걱정돼요. 가까운 치매안심센터를 알려 주세요',
+  restday: '지금 문 연 병원과 약국을 알려 주세요',
   subway: '어르신 교통카드 만들어 주세요', train: '경로 할인으로 기차표 사고 싶어요', bus: '어르신 버스비 지원되나요?',
   center: '집에서 가까운 노인복지관을 알려 주세요', job: '노인 일자리 신청하고 싶어요',
   calltaxi: '교통약자 콜택시는 어떻게 이용하나요?', license: '운전면허를 돌려주면 지원이 있나요?',
@@ -413,6 +434,7 @@ function guideFor(id) {
 const FIRST_TIME = [
   '맨 위에서 오늘 날짜와 날씨를 보세요.',
   '날씨가 사시는 곳과 다르면 ‘우리 동네 찾기’를 누르세요.',
+  '‘가족 전화번호 넣기’에 번호를 넣어 두면, 다음부터 한 번에 전화 화면이 나와요.',
   '그림이 있는 버튼을 누르면 내용이 바뀌어요.',
   '더 알고 싶으면 화살표(∨)가 있는 글씨를 누르세요. 소리로 들을 수도 있어요.',
   '막히면 그 안에 있는 ‘잘 안 돼요’를 누르세요. 하나씩 알려 드려요.',

@@ -1,11 +1,16 @@
 // Always tries the network first; the saved copy only opens when there is no connection.
-const CACHE = 'daily';
-const FILES = ['./', 'style.css', 'info.js', 'app.js', 'today.js', 'manifest.json', 'icon-192.png'];
+// On every release raise the number here, in FILES and in index.html together, so old and new files never mix.
+const CACHE = 'daily-2';
+const FILES = ['./', 'style.css?v=2', 'info.js?v=2', 'app.js?v=2', 'today.js?v=2', 'mine.js?v=2', 'manifest.json', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys() // other apps on this address keep their own copies
+    .then((names) => Promise.all(names.filter((name) => /^daily(-|$)/.test(name) && name !== CACHE).map((name) => caches.delete(name))))
+    .then(() => self.clients.claim()),
+));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
@@ -15,6 +20,6 @@ self.addEventListener('fetch', (e) => {
         e.waitUntil(caches.open(CACHE).then((cache) => cache.put(e.request, copy)));
       }
       return res;
-    }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) ?? Response.error()),
+    }).catch(async () => (await (await caches.open(CACHE)).match(e.request, { ignoreSearch: true })) ?? Response.error()),
   );
 });

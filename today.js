@@ -33,8 +33,7 @@ const CHEERS = [
 ];
 
 function showToday(now = new Date()) {
-  const day = Math.floor((now.getTime() + 9 * 3600000) / DAY); // days counted in Korean time
-  $('cheer').textContent = CHEERS[day % CHEERS.length];
+  $('cheer').textContent = CHEERS[dayNumber(now) % CHEERS.length];
   $('solar').textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(now);
   const lunar = lunarParts(now);
   $('lunar').textContent = lunar ? `음력 ${lunar.leap ? '윤' : ''}${lunar.month}월 ${lunar.day}일` : '';
@@ -224,16 +223,22 @@ if (navigator.geolocation) {
     }, { timeout: 15000, maximumAge: 600000 });
   });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { showToday(); loadWeather(); } });
+const openedOn = dayNumber(new Date());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (dayNumber(new Date()) !== openedOn) location.reload(); // left open overnight: dates and last days start afresh
+  else loadWeather();
+});
 if ('speechSynthesis' in window) {
   $('hear').hidden = false;
   $('hear').addEventListener('click', () => {
     const parts = ['solar', 'lunar', 'holiday'].map((id) => $(id).textContent);
     if (weather.shown) parts.push(`${weather.shown} 지금 기온 ${$('temp').textContent.replace('-', '영하 ').replace('°', '도')}`);
     parts.push($('advice').textContent, $('wear').textContent);
+    for (const item of $('soon-list').children) parts.push(...[...item.children].map((el) => el.textContent.replace(' ·', ',')));
     parts.push($('cheer').textContent.replace('\n', ' '));
     read($('hear'), parts.filter(Boolean).map((s) => s.replace(/[.]$/, '')).join('. '));
   });
 }
 showToday();
-loadWeather();
+const firstWeather = loadWeather();

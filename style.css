@@ -160,6 +160,14 @@ footer p + p { margin-top: 8px; }
 #reply-top { font-weight: 700; text-align: center; }
 #reply-top:not(:empty) { margin-top: 6px; }
 
+/* Last days coming up */
+#soon { margin-top: 14px; }
+#soon h2 { font-size: 1.15rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.03em; }
+#soon button { display: block; width: 100%; min-height: 64px; margin-top: 8px; padding: 10px 16px; border: 2px solid var(--button); border-radius: 18px; background: var(--bg); color: var(--text); line-height: 1.4; text-align: left; }
+#soon b, #soon span { display: block; }
+#soon b { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em; }
+#soon span { color: var(--accent); font-weight: 800; letter-spacing: -0.02em; }
+
 /* One line and one button per card; the rest opens on request */
 .use { margin-top: 2px; }
 .get:empty { display: none; }
@@ -176,3 +184,29 @@ footer p + p { margin-top: 8px; }
 .more-info .get { margin-bottom: 10px; }
 #tab-fun { --tint: #ffd6ec; }
 .wish { font-size: 1rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.03em; }
+
+/* What people set up for themselves: family numbers and today's medicine */
+#family { display: grid; gap: 8px; margin-top: 8px; }
+.kin { display: block; padding: 10px 16px; border-radius: 22px; background: var(--button); color: var(--button-text); line-height: 1.35; text-align: center; text-decoration: none; }
+.kin b { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+.set { width: 100%; min-height: 56px; padding: 6px 10px; border: 2px solid var(--band-line); border-radius: 28px; background: var(--bg); color: var(--text); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
+.kin + .set { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+#family-note:not(:empty) { margin-top: 6px; font-weight: 700; text-align: center; }
+#pills { margin-top: 14px; }
+#pills h2 { font-size: 1.15rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.03em; }
+#pills > p { font-weight: 600; line-height: 1.5; }
+.times { display: grid; gap: 8px; margin: 8px 0; }
+.times button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; min-height: 64px; padding: 8px 16px; border: 2px solid var(--button); border-radius: 18px; background: var(--bg); color: var(--text); line-height: 1.4; text-align: left; }
+.times b { font-size: 1.2rem; font-weight: 800; }
+.times span { font-weight: 700; letter-spacing: -0.02em; }
+.times button[aria-pressed="true"] { background: var(--button); color: var(--button-text); }
+#pills > .set { margin-top: 10px; }
+form.guide { margin-top: 0; }
+form.guide p { margin-top: 6px; font-weight: 600; line-height: 1.5; }
+form.guide fieldset { min-width: 0; margin-top: 14px; padding: 4px 12px 14px; border: 2px solid var(--line); border-radius: 14px; }
+form.guide legend { padding: 0 6px; font-weight: 800; }
+form.guide fieldset label { display: block; margin-top: 8px; font-weight: 700; }
+form.guide fieldset input { display: block; width: 100%; min-height: 56px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--text); font: inherit; font-size: 1.2rem; font-weight: 700; }
+.check { display: flex; align-items: center; gap: 14px; min-height: 58px; margin-top: 10px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 14px; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+.check input { flex: none; width: 1.6rem; height: 1.6rem; accent-color: var(--button); }
+form.guide .wrong { color: var(--accent); font-weight: 800; }

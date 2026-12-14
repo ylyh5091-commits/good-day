@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
@@ -32,6 +32,8 @@
   </div>
   <p id="reply-top" role="status"></p>
   <div id="first" class="guide" hidden></div>
+  <section id="family" aria-label="가족에게 전화"></section>
+  <p id="family-note" role="status"></p>
   <section id="today" aria-label="오늘 날짜와 날씨">
     <p id="solar"></p>
     <p class="moon-line"><span id="lunar"></span> <span id="holiday"></span></p>
@@ -52,6 +54,11 @@
       <button id="hear" class="read" type="button" hidden>🔊 소리로 듣기</button>
     </div>
   </section>
+  <section id="soon" aria-labelledby="soon-title" hidden>
+    <h2 id="soon-title">📌 잊지 말고 챙기세요</h2>
+    <div id="soon-list"></div>
+  </section>
+  <section id="pills" aria-label="약 드신 것 표시"></section>
   <p id="cheer"></p>
   <div class="tabs" role="tablist" aria-label="정보 분야"></div>
 </header>
@@ -84,11 +91,12 @@
   </div>
 </section>
 <footer>
-  <p>2026년 12월 13일에 공공기관 자료와 뉴스로 확인한 내용이에요. 나라에서 만든 앱은 아니에요. 사람마다 조건이 다르니 신청하기 전에 전화로 확인하세요.</p>
+  <p>2026년 12월에 공공기관 자료와 뉴스로 확인한 내용이에요. 나라에서 만든 앱은 아니에요. 사람마다 조건이 다르니 신청하기 전에 전화로 확인하세요.</p>
   <p>날씨 자료: <a href="https://open-meteo.com/">Open-Meteo</a></p>
 </footer>
-<script src="info.js"></script>
-<script src="app.js"></script>
-<script src="today.js"></script>
+<script src="info.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="today.js?v=2"></script>
+<script src="mine.js?v=2"></script>
 </body>
 </html>
