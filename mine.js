@@ -167,7 +167,13 @@ document.addEventListener('visibilitychange', () => {
 const SPOTS = [[60, 30], [34, 40], [86, 40], [47, 58], [74, 58], [20, 64], [100, 64]];
 const BLOOMS = [ // petal tip, petal, shade near the heart
   ['#ffc1dc', '#f2558f', '#b81e5f'], ['#fff0a3', '#ffb81c', '#e07a00'], ['#dccbff', '#9a6ce8', '#6231b5'], ['#ffd0b8', '#ff6f4d', '#cf3417'],
-];function greetingFor(hour) {
+];
+const BLOOMING = [ // under the pot, one for each number of open flowers: always what is blooming now
+  '사랑이 피어나요', '웃음이 피어나요', '건강이 피어나요', '기쁨이 피어나요',
+  '행복이 피어나요', '희망이 피어나요', '사랑도 건강도 활짝!',
+];
+
+function greetingFor(hour) {
   if (hour >= 5 && hour < 11) return '좋은 아침이에요';
   if (hour >= 11 && hour < 17) return '어서 오세요, 반가워요';
   if (hour >= 17 && hour < 21) return '편안한 저녁이에요';
@@ -216,9 +222,7 @@ function welcome(now = new Date()) {
   if (isNew) store.set('daily-visits', { last: today, days });
   $('greeting').textContent = greetingFor(Math.floor((now.getTime() / 3600000 + 9) % 24));
   const { open, petal } = drawFlowers(days);
-  $('visits').textContent = days === 1 ? '만나서 반가워요 · 첫 꽃이 피었어요'
-    : open === SPOTS.length ? `${days}번째 만난 날 · 꽃이 다 피었어요`
-      : open === 1 ? `${days}번째 만난 날 · 새 꽃이 피어요` : `${days}번째 만난 날 · 꽃 ${open}송이`;
+  $('visits').textContent = `${days === 1 ? '첫 꽃' : open === 1 ? '새 꽃' : `꽃 ${open}송이`} · ${BLOOMING[open - 1]}`;
   $('bloomed').hidden = open !== SPOTS.length; // only on the day the pot is full
   $('bloomed').textContent = '🌸 가족에게 꽃 소식 보내기';
   $('bloomed').onclick = () => send('꽃이 다 피었어요.\n오늘도 잘 지내고 있어요.', '', (text) => { $('bloomed').textContent = text; });
