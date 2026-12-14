@@ -25,6 +25,7 @@ header, .band, #list, #help, #close, footer {
   padding-right: max(20px, env(safe-area-inset-right), calc(50% - 300px));
 }
 button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button, a, summary, label { touch-action: manipulation; } /* two quick taps must not zoom the page */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 header { padding-top: env(safe-area-inset-top); background: var(--band); box-shadow: 0 1px var(--band); color: var(--band-text); }

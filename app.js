@@ -31,7 +31,8 @@ async function send(text, hash, reply) {
   const url = location.href.split(/[?#]/)[0] + hash;
   try {
     if (navigator.share) {
-      await navigator.share({ title: document.title, text, url });
+      // One piece of text: some iPhone apps keep only the link when the two are handed over apart.
+      await navigator.share({ title: document.title, text: `${text}\n${url}` });
     } else {
       await navigator.clipboard.writeText(`${text}\n${url}`);
       reply('복사했어요. 카톡에 붙여 넣으세요.');
@@ -131,6 +132,11 @@ function makeCard(id) {
     $('help-title').focus({ preventScroll: true });
   });
   makeButton('give', '💚 이 내용 가족에게 보내기', get, (button) => {
+    // The reader's phone may be the other kind, so these go as a link that shows the right steps there.
+    if (card.iphone && !card.app) {
+      send(`[${card.title}]\n휴대폰마다 방법이 달라요. 아래 주소를 누르면 쓰시는 휴대폰에 맞게 알려 드려요.`, `#${current}-${id}`, (text) => { button.textContent = text; });
+      return;
+    }
     const lines = [`[${card.title}] ${card.key}`, ...(card.steps ?? []).map((s, i) => `${i + 1}. ${s}`), ...(card.points ?? []).map((s) => `- ${s}`)];
     if (old) lines.push(old);
     if (card.call) lines.push(`전화 ${card.call[0]} (${card.call[1]})`);
@@ -230,7 +236,7 @@ for (const [button, reply] of [['share-top', 'reply-top'], ['share', 'reply']]) 
   $(button).addEventListener('click', () => send(`${$('cheer').textContent}\n\n날씨와 혜택, 건강 정보를 큰 글씨로 보세요.`, '', (text) => { $(reply).textContent = text; }));
 }
 
-$('checked').textContent = koreanDate(Object.values(CARDS).map((card) => card.on).sort().at(-1));
+$('checked').textContent = koreanDate(Object.values(CARDS).map((card) => card.on).sort().pop());
 
 function showFirst(open) {
   $('first').hidden = !open;
@@ -275,6 +281,7 @@ function showSoon(now = new Date()) {
   }));
 }
 
+document.addEventListener('touchstart', () => {}, { passive: true }); // iPhones show a button being pressed only with this
 setSize(store.get('daily-large', false));
 showSoon();
 show(current);

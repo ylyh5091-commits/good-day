@@ -10,8 +10,11 @@ const keepSaved = () => navigator.storage?.persist?.().catch(() => {}); // asks 
 
 // KakaoTalk's own browser keeps these apart from the home-screen app, so a mark made there would be missed.
 const IN_KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
-function warnKakao(form) {
+// On an iPhone, Safari and the home-screen app do not share what is saved either.
+const IN_SAFARI = IPHONE && !IN_KAKAO && navigator.standalone === false;
+function warnPlace(form) {
   if (IN_KAKAO) make('p', 'wrong', '지금은 카카오톡 안에서 열렸어요. 여기서 넣으면 첫 화면의 앱에는 안 보여요. 첫 화면의 ‘든든한 하루’를 열고 넣으세요.', form);
+  else if (IN_SAFARI) make('p', 'wrong', '먼저 이 화면을 첫 화면에 놓고, 거기서 열어 넣으세요. 여기서 넣으면 첫 화면의 앱에는 안 보일 수 있어요. 놓는 방법은 아래 ‘휴대폰’ 버튼 안에 있어요.', form);
 }
 
 function makeField(form, label, type, value) {
@@ -52,7 +55,7 @@ function editFamily() {
   const form = make('form', 'guide', '', box);
   make('h3', '', '자주 거는 번호를 넣어 두세요', form);
   make('p', '', `${FAMILY_MOST}명까지 넣을 수 있어요. 번호는 이 휴대폰에만 저장돼요.`, form);
-  warnKakao(form);
+  warnPlace(form);
   const rows = Array.from({ length: FAMILY_MOST }, (_, i) => {
     const one = make('fieldset', '', '', form);
     make('legend', '', `${i + 1}번째`, one);
@@ -137,7 +140,7 @@ function editPills() {
   const form = make('form', 'guide', '', box);
   make('h3', '', '약은 언제 드세요?', form);
   make('p', '', '드시는 때를 모두 누르세요. 소리로 알려 드리지는 않아요.', form);
-  warnKakao(form);
+  warnPlace(form);
   const checks = TIMES.map((time) => {
     const label = make('label', 'check', '', form);
     const input = make('input', '', '', label);
