@@ -1,6 +1,5 @@
 // What the app tells people. Every fact was read on the page named in "from" on 2026-12-13 or 14.
-// Amounts follow the 2026 rules: go over them each January (see CHECK_AGAIN).
-const CHECK_AGAIN = '2027-01-01';
+// After checking a card again, change its dates in CHECKS below; from its "again" day on, a card warns that it may be out of date.
 
 // An iPhone gets its own wording: a card's "iphone" part replaces the same fields, and onPhone() picks a line.
 const IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
@@ -341,6 +340,27 @@ const CARDS = {
   bokjiro: { title: '복지로', key: '받을 수 있는 복지 혜택을 찾아요', points: ['앱에서 바로 신청되는 것도 있어요.'], app: 'app.kr.go.bokjiro', ios: '490534512', from: '보건복지부에서 만든 앱' },
   glass: { title: '돋보기', key: '작은 글씨를 크게 봐요', points: ['약 봉투나 설명서를 볼 때 좋아요.'], app: 'com.google.android.apps.accessibility.magnifier', ios: '1563316278', from: '구글에서 만든 앱', iphone: { title: '확대기', from: '애플에서 만든 앱' } },
 };
+
+// When each card was last checked and, for what is likely to change, the day it needs checking again.
+const CHECKED = '2026-12-13';
+const CHECKS = {
+  pension: { on: '2026-12-14', again: '2027-01-01' },
+  phoneBill: { on: '2026-12-14', again: '2027-01-01' },
+  teeth: { on: '2026-12-14', again: '2027-01-01' },
+  care: { again: '2027-01-01' },
+  flu: { on: '2026-12-14', again: '2027-07-01' },
+  pneumonia: { again: '2027-01-01' },
+  checkup: { on: '2026-12-14', again: '2028-01-01' },
+  cancer: { again: '2027-01-01' },
+  train: { on: '2026-12-14', again: '2027-07-01' },
+  bus: { again: '2027-01-01' },
+  license: { again: '2027-01-01' },
+  job: { on: '2026-12-14', again: '2027-01-01' },
+  palace: { again: '2027-01-01' },
+  movie: { again: '2027-01-01' },
+  restday: { on: '2026-12-14' },
+};
+for (const [id, card] of Object.entries(CARDS)) Object.assign(card, { on: CHECKED, ...CHECKS[id] });
 
 if (IPHONE) for (const card of Object.values(CARDS)) Object.assign(card, card.iphone);
 

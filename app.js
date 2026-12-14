@@ -70,6 +70,10 @@ async function install() {
   await event.prompt();
 }
 
+const koreanDate = (text) => { const [year, month, day] = text.split('-').map(Number); return `${year}년 ${month}월 ${day}일`; };
+const isOld = (card, now = new Date()) => Boolean(card.again) && now >= new Date(`${card.again}T00:00+09:00`);
+const OLD = '그사이 바뀌었을 수 있어요. 먼저 물어보고 확인하세요.';
+
 // A card shows one strong line and its main button; the rest waits behind one tap.
 let cameFrom = null;
 function makeCard(id) {
@@ -78,6 +82,8 @@ function makeCard(id) {
   el.dataset.id = id;
   make('h2', '', card.title, el);
   make('p', 'use', card.key, el);
+  const old = isOld(card) ? `${koreanDate(card.on)}에 확인한 내용이에요. ${OLD}` : '';
+  if (old) make('p', 'notice', old, el);
   const main = make('div', 'get', '', el);
   const short = card.open || (!card.steps && card.points?.length === 1); // nothing worth hiding
   const closed = short ? '소리로 듣기와 도움' : card.steps ? '따라 하는 방법 보기' : '자세히 보기';
@@ -94,6 +100,7 @@ function makeCard(id) {
     for (const point of card.points) make('li', '', point, points);
   }
   if (card.from) make('p', 'maker', card.app ? card.from : `확인한 곳: ${card.from}`, more);
+  make('p', 'maker checked', `확인한 날: ${koreanDate(card.on)}`, more);
   if (short) main.before(el.querySelector('.points'));
   el.append(more);
   const get = make('div', 'get', '', more);
@@ -113,7 +120,7 @@ function makeCard(id) {
   }
   if (card.install) makeButton('install', '지금 첫 화면에 놓기', main, install).hidden = !installEvent;
   if (canSpeak) {
-    const words = [card.title, card.key, ...(card.steps ?? []), ...(card.points ?? [])].map((s) => s.replace(/[.]$/, '')).join('. ');
+    const words = [card.title, card.key, old, ...(card.steps ?? []), ...(card.points ?? [])].filter(Boolean).map((s) => s.replace(/[.]$/, '')).join('. ');
     makeButton('read', '🔊 소리로 듣기', get, (button) => read(button, words));
   }
   makeButton('stuck', '🙋 잘 안 돼요', get, () => {
@@ -125,6 +132,7 @@ function makeCard(id) {
   });
   makeButton('give', '💚 이 내용 가족에게 보내기', get, (button) => {
     const lines = [`[${card.title}] ${card.key}`, ...(card.steps ?? []).map((s, i) => `${i + 1}. ${s}`), ...(card.points ?? []).map((s) => `- ${s}`)];
+    if (old) lines.push(old);
     if (card.call) lines.push(`전화 ${card.call[0]} (${card.call[1]})`);
     send(lines.join('\n'), `#${current}-${id}`, (text) => { button.textContent = text; });
   });
@@ -222,7 +230,7 @@ for (const [button, reply] of [['share-top', 'reply-top'], ['share', 'reply']]) 
   $(button).addEventListener('click', () => send(`${$('cheer').textContent}\n\n날씨와 혜택, 건강 정보를 큰 글씨로 보세요.`, '', (text) => { $(reply).textContent = text; }));
 }
 
-if (new Date() >= new Date(`${CHECK_AGAIN}T00:00+09:00`)) $('old').hidden = false;
+$('checked').textContent = koreanDate(Object.values(CARDS).map((card) => card.on).sort().at(-1));
 
 function showFirst(open) {
   $('first').hidden = !open;
