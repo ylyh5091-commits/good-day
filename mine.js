@@ -204,13 +204,26 @@ function drawFlowers(days) {
     ${stalks}<path fill="url(#clay)" d="M38 96h44l-5 28H43z"/><path fill="#8f4526" opacity="0.35" d="M39 100h42l-1 4H40z"/><rect fill="url(#clay)" x="33" y="90" width="54" height="10" rx="3"/>
     <g class="fly"><g class="wings" fill="#ffb02e" stroke="#7a4a00" stroke-width="0.8">${wing}<g transform="scale(-1 1)">${wing}</g></g><path d="M0-4V6" stroke="#4a2c00" stroke-width="1.8" stroke-linecap="round"/></g></svg><span class="tap">눌러 보세요</span>`;
   return { open, petal };
-}function dropPetals(colour) {
+}
+// Petals lift off the flower and ride a light breeze across the card, behind the words and fainter there; nothing falls.
+function floatPetals(colour) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  for (let i = 0; i < 14; i++) {
+  const { offsetLeft: left, offsetTop: top, offsetWidth: width } = $('flower');
+  const far = $('hello').offsetWidth - left - width / 2;
+  for (let i = 0; i < 16; i++) {
     const petal = make('i', 'petal', '', $('hello'));
     petal.setAttribute('aria-hidden', 'true');
-    petal.style.cssText = `left:${4 + i * 7}%;background:${colour};animation-delay:${(i * 5 % 14) * 70}ms`;
-    petal.addEventListener('animationend', () => petal.remove());
+    petal.style.cssText = `left:${left + width / 2 - 6}px;top:${top + width * 0.75}px;background:${colour}`;
+    const x = (i * 7 % 16) / 15 * (far + 30) - 45;
+    const y = -width * (0.3 + (i * 5 % 16) / 15 * 0.65);
+    const sway = i % 2 ? 9 : -9;
+    const at = (part, lift, turn, size) => `translate(${x * part}px, ${y * lift + (part && part < 1 ? sway : 0)}px) rotate(${turn * (i % 2 ? 1 : -1)}deg) scale(${size})`;
+    petal.animate([
+      { transform: at(0, 0, 0, 0.3), opacity: 0 },
+      { transform: at(0.2, 0.5, 35, 1), opacity: 0.85, offset: 0.2 },
+      { transform: at(0.6, 0.75, 80, 1.15), opacity: x > width / 2 ? 0.22 : 0.7, offset: 0.6 },
+      { transform: at(1, 1, 130, 0.8), opacity: 0 },
+    ], { duration: 2800 + i % 5 * 250, delay: i * 55, easing: 'cubic-bezier(0.25, 0.6, 0.45, 1)', fill: 'both' }).onfinish = () => petal.remove();
   }
 }
 // A touched flower springs back and sends up love, health or warmth, whichever its words are about.
@@ -253,13 +266,13 @@ function welcome(now = new Date()) {
   $('bloomed').hidden = open !== SPOTS.length; // only on the day the pot is full
   $('bloomed').textContent = '🌸 가족에게 꽃 소식 보내기';
   $('bloomed').onclick = () => send('꽃이 다 피었어요.\n오늘도 잘 지내고 있어요.', '', (text) => { $('bloomed').textContent = text; });
-  if (isNew) dropPetals(petal);
+  if (isNew) floatPetals(petal);
   let line = CHEERS.indexOf($('cheer').textContent); // -1 on a holiday, which has its own words
   $('flower').onclick = () => {
     line = (line + 1) % CHEERS.length;
     $('cheer').textContent = CHEERS[line];
     for (const old of document.querySelectorAll('.petal, .heart')) old.remove();
-    dropPetals(petal);
+    floatPetals(petal);
     answerTouch(FEELINGS[line % FEELINGS.length]);
   };
 }

@@ -222,8 +222,8 @@ form.guide .wrong, #pills .wrong { color: var(--accent); font-weight: 800; }
 #greeting { color: var(--accent); font-size: 1.12rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.03em; }
 #hello #cheer { margin: 4px 0 0; font-size: 1.05rem; font-weight: 700; text-align: left; white-space: normal; text-wrap: pretty; }
 #visits { grid-column: 1 / -1; font-size: 0.95rem; font-weight: 700; line-height: 1.45; text-align: center; }
-.petal { position: absolute; top: -14px; width: 12px; height: 9px; border-radius: 70% 30%; pointer-events: none; animation: petal 2.6s ease-in both; }
-@keyframes petal { from { transform: translate(0, 0) rotate(0); opacity: 1; } 80% { opacity: 0.9; } to { transform: translate(26px, 15rem) rotate(320deg); opacity: 0; } }
+#hello { isolation: isolate; }
+.petal { position: absolute; z-index: -1; width: 13px; height: 10px; border-radius: 70% 30%; pointer-events: none; } /* behind the words */
 @media (prefers-reduced-motion: no-preference) {
   .stalk { animation: sway 4s ease-in-out infinite alternate; }
   .fly { animation: fly 11s ease-in-out infinite; }
