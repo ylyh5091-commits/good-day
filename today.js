@@ -81,7 +81,8 @@ const MOON = `<defs><linearGradient id="moon-body" x2="1" y2="1"><stop offset="0
   <path fill="url(#moon-body)" d="M41 46A19 19 0 0 1 30 12a20 20 0 1 0 20 28 19 19 0 0 1-9 6z"/><g fill="#fff3bf"><path class="star" d="M46 10l1.6 4.4L52 16l-4.4 1.6L46 22l-1.6-4.4L40 16l4.4-1.6z"/><path class="star late" d="M55 26l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"/></g>`;
 const CLOUD = `<defs><linearGradient id="cloud-body" x2="0" y2="1"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#cfdcec"/></linearGradient></defs>
   <path class="cloud" fill="url(#cloud-body)" d="M20 50a10 10 0 0 1-1-20 14 14 0 0 1 27-2 11 11 0 0 1 0 22z"/>`;
-const small = (shape) => `<g transform="translate(25 -8) scale(0.7)">${shape}</g>`;const high = (shape) => `<g transform="translate(0 -10)">${shape}</g>`;
+const small = (shape) => `<g transform="translate(25 -8) scale(0.7)">${shape}</g>`;
+const high = (shape) => `<g transform="translate(0 -10)">${shape}</g>`;
 const fall = (name, path) => `<g class="${name}">${[20, 32, 44].map((x) => `<path d="M${x} 46${path}"/>`).join('')}</g>`;
 const SKY = {
   clear: (day) => (day ? SUN : MOON),

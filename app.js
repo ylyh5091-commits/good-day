@@ -19,6 +19,7 @@ function read(button, text) {
     words.lang = 'ko-KR';
     words.rate = 0.85;
     words.onend = words.onerror = () => { if (speaking === button) { speaking = null; showSpeaking(); } };
+    read.words = words; // held on to: some phones drop a voice nobody keeps, and the button would stay on "stop"
     speechSynthesis.speak(words);
   }
   showSpeaking();
